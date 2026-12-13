@@ -23,7 +23,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      - run: npm ci
+      - run: npm ci --engine-strict
 
       - name: Install browsers
         run: npx playwright install --with-deps chromium firefox webkit
@@ -36,6 +36,17 @@ jobs:
       - run: npm run build:playground
       - run: npm run test:e2e
 
+      - name: Pack npm library
+        run: npm pack --pack-destination "$RUNNER_TEMP"
+
+      - name: Upload npm package
+        uses: actions/upload-artifact@v7
+        with:
+          name: drawer-package
+          path: ${{ runner.temp }}/vue-native-drawer-*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7
@@ -43,6 +54,39 @@ jobs:
           name: playwright-report
           path: test-results
           retention-days: 7
+
+  consumer:
+    needs: check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['24.13.1', '24.x', '26.x']
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: drawer-package
+          path: ${{ runner.temp }}/drawer-package
+
+      - name: Install and import the packed npm library
+        run: |
+          mkdir -p "$RUNNER_TEMP/drawer-consumer"
+          cd "$RUNNER_TEMP/drawer-consumer"
+          npm init -y
+          npm install --engine-strict --no-package-lock "$RUNNER_TEMP"/drawer-package/*.tgz vue@3.5.46
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict'
+          import { accessSync } from 'node:fs'
+          import { Drawer } from 'vue-native-drawer'
+          assert.ok(Drawer)
+          accessSync(new URL('./index.d.ts', import.meta.resolve('vue-native-drawer')))
+          accessSync(new URL(import.meta.resolve('vue-native-drawer/style.css')))
+          NODE
 
   performance:
     if: github.event_name == 'pull_request'

@@ -26,6 +26,7 @@
 npm install vue-native-drawer
 ```
 
+npm でのインストールには Node.js 24.13.1 以降が必要です。
 Vue 3 環境では `vue` 3.5 以降が peer dependency として必要です。開発およびテストには Vue 3.5.46 を使用しています。
 
 ## 使い方
@@ -239,7 +240,7 @@ Chrome / Edge 123+、Safari 17.5+、Firefox 120+（スタイルで `light-dark()
 
 ## 開発
 
-必要な環境: Node.js 26 LTS（`.nvmrc` 参照）および npm。
+開発環境: Node.js 26 LTS および npm。`nvm use` で `.nvmrc` に指定されたバージョンを使用してください。CI は開発環境でライブラリのビルドとテストを行い、生成した npm パッケージを Node.js 24.13.1、24.x、26.x でインストールし、インポートを検証します。
 
 ```sh
 npm install

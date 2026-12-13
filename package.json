@@ -77,15 +77,7 @@
   "peerDependencies": {
     "vue": "^3.5.0"
   },
-  "devEngines": {
-    "packageManager": {
-      "name": "npm",
-      "onFail": "warn"
-    },
-    "runtime": {
-      "name": "node",
-      "version": "^26.13.1",
-      "onFail": "warn"
-    }
+  "engines": {
+    "node": ">=24.13.1"
   }
 }
