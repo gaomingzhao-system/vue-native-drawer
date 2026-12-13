@@ -31,6 +31,7 @@ momentum, and pulling past the edge rubber-bands like UIKit.
 npm install vue-native-drawer
 ```
 
+Node.js 24 or later is required for npm installation.
 `vue` 3.5 or later within Vue 3 is a peer dependency. Development and tests use Vue 3.5.46.
 
 ## Usage
@@ -272,7 +273,9 @@ keyboard.
 
 ## Development
 
-Requirements: Node.js 26 LTS (see `.nvmrc`) and npm.
+Requirements: Node.js 24 or later and npm. Use `nvm use` to select the Node.js 24 LTS
+version in `.nvmrc`. CI runs on Node.js 24.0.0, 24.x and 26.x. For development, use a
+Node.js release line supported by Vitest (24.x or 26.x).
 
 ```sh
 npm install

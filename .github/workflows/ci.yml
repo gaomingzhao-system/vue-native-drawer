@@ -15,15 +15,19 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['24.0.0', '24.x', '26.x']
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .nvmrc
+          node-version: ${{ matrix.node-version }}
           cache: npm
 
-      - run: npm ci
+      - run: npm ci --engine-strict
 
       - name: Install browsers
         run: npx playwright install --with-deps chromium firefox webkit
@@ -36,11 +40,27 @@ jobs:
       - run: npm run build:playground
       - run: npm run test:e2e
 
+      - name: Smoke-test the packed npm library
+        run: |
+          tarball="$(npm pack --pack-destination "$RUNNER_TEMP" --silent)"
+          mkdir -p "$RUNNER_TEMP/drawer-consumer"
+          cd "$RUNNER_TEMP/drawer-consumer"
+          npm init -y
+          npm install --engine-strict --ignore-scripts --no-package-lock "$RUNNER_TEMP/$tarball" vue@3.5.46
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict'
+          import { accessSync } from 'node:fs'
+          import { Drawer } from 'vue-native-drawer'
+          assert.ok(Drawer)
+          accessSync(new URL('./index.d.ts', import.meta.resolve('vue-native-drawer')))
+          accessSync(new URL(import.meta.resolve('vue-native-drawer/style.css')))
+          NODE
+
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.node-version }}
           path: test-results
           retention-days: 7
 

@@ -26,6 +26,7 @@
 npm install vue-native-drawer
 ```
 
+npm でのインストールには Node.js 24 以降が必要です。
 Vue 3 環境では `vue` 3.5 以降が peer dependency として必要です。開発およびテストには Vue 3.5.46 を使用しています。
 
 ## 使い方
@@ -239,7 +240,7 @@ Chrome / Edge 123+、Safari 17.5+、Firefox 120+（スタイルで `light-dark()
 
 ## 開発
 
-必要な環境: Node.js 26 LTS（`.nvmrc` 参照）および npm。
+必要な環境: Node.js 24 以降および npm。`nvm use` で `.nvmrc` に指定された Node.js 24 LTS を使用できます。CI は Node.js 24.0.0、24.x、26.x で実行します。開発時は Vitest が対応する Node.js のリリース系列（24.x または 26.x）を使用してください。
 
 ```sh
 npm install
